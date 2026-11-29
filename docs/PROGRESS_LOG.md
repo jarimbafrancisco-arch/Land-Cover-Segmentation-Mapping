@@ -35,3 +35,40 @@ Updated on 18 November.
 - Define the experiment settings and evaluation protocol, keeping the geographical test split fixed.
 - Complete targeted preprocessing and metric checks, and verify the environment and available hardware before modelling.
 - Develop the U-Net baseline, check a forward/backward pass and test whether it can overfit one or two training pairs before full training.
+
+## 16–20 November 2026 
+
+Updated on 29 November.
+
+- Designed the first U-Net architecture and prepared for baseline development.
+
+## 23–27 November 2026
+
+Updated on 29 November.
+
+- Built a lightweight U-Net baseline. Reduced the initial channels from 64 to 16 and image size from 512 × 512 to 256 × 256 due to limited computing resources.
+- Prepared dependencies and setup notes for another Windows PC. Used GPU resources for training.
+- Tested different training settings and learning rates. Added Weighted Cross-Entropy to address class imbalance.
+- Added Early Stopping and saved model checkpoints.
+- Evaluated the baseline using mIoU, Dice Score, Precision and Recall. Reached a best validation mIoU of 30.81%.
+- Analysed training and validation curves for signs of underfitting and overfitting.
+- Reviewed the confusion matrix, class prediction imbalance and visual errors. Investigated performance across validation regions.
+- Identified possible improvements. Kept the test split out of evaluation and model tuning.
+
+## 28–29 November 2026
+
+Updated on 29 November.
+
+- Completed the ML Design Document for Iteration 0. Updated the system pipeline and model architecture documentation.
+- Completed the Improvement and Optimization Plan.
+- Added the preprocessing, baseline implementation and baseline evaluation notebooks to the portfolio. Linked the work to the relevant Learning Outcomes.
+
+### Next Steps
+
+- Create a specialized ML Optimization Skill for Codex.
+- Make input resolution and model architecture configurable. Create reusable training and validation functions.
+- Use Optuna to tune hyperparameters, with conservative pruning to stop weak trials.
+- Support Weighted Cross-Entropy alone and combined with Dice Loss.
+- Add Mixed Precision. Run optimization experiments within about two GPU hours, including final training.
+- Compare the optimized baseline with the original baseline.
+- Prepare for Iteration 1 using a pretrained ResNet34 encoder.

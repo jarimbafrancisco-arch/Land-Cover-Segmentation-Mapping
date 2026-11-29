@@ -113,13 +113,13 @@ class EssentialPipeline(unittest.TestCase):
                 rows.append(dict(region=region, image=image, mask=mask))
             frame = pd.DataFrame(rows)
             x, y = self.n["prepare_pair"](frame.iloc[0].image, frame.iloc[0]['mask'])
-            expected_mask = np.repeat(np.repeat(raw, 32, axis=0), 32, axis=1)
+            expected_mask = np.repeat(np.repeat(raw, 16, axis=0), 16, axis=1)
             np.testing.assert_array_equal(y == 7, expected_mask == 8)
             # Bilinear RGB rounds corners; compare alignment on a straight edge.
-            np.testing.assert_array_equal(x[0, 128] > 0.5, y[128] == 7)
+            np.testing.assert_array_equal(x[0, 64] > 0.5, y[64] == 7)
             loss, cm, regions = self.n["evaluate"](Constant(), frame)
             self.assertTrue(np.isfinite(loss))
-            self.assertEqual(int(cm.sum()), 2 * 512 * 512 * 3 // 4)
+            self.assertEqual(int(cm.sum()), 2 * 256 * 256 * 3 // 4)
             self.assertAlmostEqual(self.n["metric_table"](cm).IoU.mean(), 1)
             torch.testing.assert_close(cm, sum(regions.values()))
 

@@ -22,6 +22,35 @@ A simple application is planned to let users upload an aerial image and view its
 
 Land-cover information can support environmental research and urban planning, for example by helping identify the distribution of vegetation and built surfaces. This project explores the potential and limitations of automating that analysis, with particular attention to reliability across geographical regions. Its predictions are estimates from an academic prototype, rather than validated planning evidence.
 
+## Current work and notebook order
+
+Iteration 0 is complete. The lightweight U-Net uses 256 x 256 inputs and starts
+with 16 channels. Its best saved validation mIoU is 30.81%. Test regions remain
+reserved for final evaluation. Optimization is planned; it has not started.
+
+1. `notebooks/01_EDA_loading.ipynb`: dataset analysis.
+2. `notebooks/02_data_preprocessing.ipynb`: data checks and saved splits.
+3. `notebooks/03_baseline.ipynb`: original baseline development.
+4. `notebooks/03_baseline_experiment.ipynb`: baseline training and validation.
+5. `notebooks/03_baseline_evaluation.ipynb`: baseline evaluation.
+
+The current plans are `docs/Design Document.docx` and
+`docs/Improvements and Optimization Plan.docx`. The earlier ResNet34 proposal
+is preserved in [docs/archive/2026-11-25-unet-resnet34-design.md](docs/archive/2026-11-25-unet-resnet34-design.md).
+Its settings and notebook names are historical.
+
+### Saved results
+
+Evaluation loads checkpoints from `results/models/fontys_backup/` and CSV tables
+from `results/models/`. Keep both locations. The experiment notebook writes to
+the root `results/models/` folder, so rerunning it can replace those CSV tables.
+Before another run, choose separate output paths and keep its tables with its
+checkpoint. Do not mix a new history with an older checkpoint.
+
+The demo notebook and `results/vibecode-test1/` are separate historical work.
+Keep their saved outputs. Current demo code uses the shared 256 x 256 loader;
+embedded outputs from older runs may show 512 x 512.
+
 ## Continue on another Windows PC
 
 Install Git, Python and VS Code with the Python and Jupyter extensions. The source
@@ -69,13 +98,14 @@ The following local files are deliberately excluded and must be copied separatel
 if needed:
 
 - `data/OpenEarthMap_wo_xBD/`: original dataset, keeping its region/image/label folders.
-- `results/models/`, `checkpoints/` and other `.pt`/`.pth`/`.ckpt` files: existing weights.
+- `.pt`/`.pth`/`.ckpt` files in `results/models/` and `checkpoints/`: existing weights. Small CSV result tables are tracked in Git.
 - `results/vibecode-test1/`: local experiment evidence and historical backups.
 - `AGENTS.md` and `CODEX_PROJECT_BRIEF.md`: local project instructions for Codex.
 
-You can copy the extracted dataset directly, or transfer the existing
-`data/kaggle_baseline.zip` and extract its `OpenEarthMap_wo_xBD/` folder under
-`data/`. There is no need to transfer both copies. Keep the versioned
+Copy the extracted dataset to preserve all original files and metadata.
+`data/kaggle_baseline.zip` is an older transfer bundle with the 2,687 usable pairs,
+not a full copy of the original dataset. Its bundled `dataset.py` uses the old
+512 x 512 size; do not replace `src/dataset.py` with it. Keep the versioned
 `results/tables/split_manifest.csv`; do not regenerate the geographical splits
 just because the computer changed.
 
@@ -98,12 +128,13 @@ once. The saved manifest uses Windows paths; Linux/Kaggle requires the path
 conversion discussed separately, while the same relative layout works on Windows.
 
 Open `03_baseline.ipynb`, restart its kernel and run only through **Optimizer and
-Backpropagation**. Check the batch shapes, finite logits of shape `(1, 8, 512, 512)`
+Backpropagation**. Check the batch shapes, finite logits of shape `(1, 8, 256, 256)`
 and finite loss. Saved outputs are historical evidence, not a fresh environment
-check. Do not use **Run All**: subsequent cells train the model, save a checkpoint
-and create a dataset ZIP. The baseline training loop currently reports training
-metrics only; validation and the remaining scientific checks are still required
-before full experiments. Keep test regions held out.
+check. Do not use **Run All**: subsequent cells train the model and save a
+checkpoint. This original notebook reports training metrics only. Validation
+is in `03_baseline_experiment.ipynb`; analysis is in `03_baseline_evaluation.ipynb`.
+Keep test regions held out. The synthetic test suite covers the separate
+demo and shared preprocessing, not the complete U-Net training workflow.
 
 `vibecode-test1.ipynb` is a separate experimental demonstration. Its current tests
 are in `tests/test_vibecode_test1.py`; tests for its retired implementation are
