@@ -363,6 +363,38 @@ class OptimizationTests(unittest.TestCase):
         self.assertIsNone(namespace["selected"])
         self.assertIsNone(namespace["final_result"])
 
+    def test_search_rerun_preserves_existing_results_and_selection(self):
+        notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+        source = next("".join(c["source"]) for c in notebook["cells"]
+                      if c["cell_type"] == "code" and "".join(c["source"]).startswith("if RUN_SEARCH:"))
+        for csv_exists, trial_folders in [(True, []), (False, [Path("existing_run/trial_00")])]:
+            with self.subTest(csv_exists=csv_exists):
+                previous_study = object()
+                selected, final_result = {"old": True}, {"status": "COMPLETE"}
+                create_study = unittest.mock.Mock(side_effect=AssertionError("Must not create a new study"))
+                fake_optuna = types.SimpleNamespace(
+                    create_study=create_study,
+                    samplers=types.SimpleNamespace(TPESampler=lambda **kwargs: None),
+                    pruners=types.SimpleNamespace(MedianPruner=lambda **kwargs: None))
+                namespace = dict(self.ns, RUN_SEARCH=True, APPROVED_TRIALS=16, optuna=fake_optuna,
+                                 benchmark_ready=True, deadline=self.ns["time"].monotonic() + 7000,
+                                 epoch_seconds=1, validation_seconds=1, run_dir=Path("existing_run"),
+                                 study=previous_study, selected=selected, final_result=final_result)
+                with patch.object(Path, "exists", return_value=csv_exists), \
+                     patch.object(Path, "glob", return_value=iter(trial_folders)), \
+                     patch.object(pd.DataFrame, "to_csv") as csv_write, \
+                     patch.object(torch, "save") as checkpoint_write, \
+                     patch.object(Path, "mkdir") as mkdir:
+                    with self.assertRaisesRegex(RuntimeError, "already contains a search"):
+                        exec(source, namespace)
+                create_study.assert_not_called()
+                csv_write.assert_not_called()
+                checkpoint_write.assert_not_called()
+                mkdir.assert_not_called()
+                self.assertIs(namespace["study"], previous_study)
+                self.assertIs(namespace["selected"], selected)
+                self.assertIs(namespace["final_result"], final_result)
+
     def test_failed_benchmark_cannot_reuse_old_timings(self):
         notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
         source = next("".join(c["source"]) for c in notebook["cells"]
