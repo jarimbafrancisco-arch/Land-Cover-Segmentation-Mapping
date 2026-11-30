@@ -1,0 +1,4 @@
+interface:
+  display_name: "ML Optimization"
+  short_description: "Plan and review efficient CNN optimization experiments"
+  default_prompt: "Use $ml-optimization to review the current evidence and propose the next budgeted optimization step under the project plan."

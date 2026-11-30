@@ -1,17 +1,30 @@
 import torch
 import torch.nn as nn
 
+def get_activation(activation="relu"):
+    if activation == "relu":
+        return nn.ReLU()
+
+    elif activation == "leaky_relu":
+        return nn.LeakyReLU(negative_slope=0.01)
+
+    elif activation == "silu":
+        return nn.SiLU()
+
+    else:
+        raise ValueError(f"Unknown activation: {activation}")
+
 
 class DoubleConv(nn.Module):
-    def __init__(self, in_channels, out_channels):
+    def __init__(self, in_channels, out_channels, activation="relu"):
         super().__init__()
 
         self.layer = nn.Sequential(
             nn.Conv2d(in_channels, out_channels, kernel_size=3, padding=1),
-            nn.ReLU(),
+            get_activation(activation),
             nn.Conv2d(out_channels, out_channels, kernel_size=3, padding=1),
             nn.BatchNorm2d(out_channels),
-            nn.ReLU()
+            get_activation(activation)
         )
 
     def forward(self, x):
@@ -19,12 +32,12 @@ class DoubleConv(nn.Module):
 
 
 class Down(nn.Module):
-    def __init__(self, in_channels, out_channels):
+    def __init__(self, in_channels, out_channels, activation="relu"):
         super().__init__()
 
         self.layer = nn.Sequential(
             nn.MaxPool2d(2),
-            DoubleConv(in_channels, out_channels)
+            DoubleConv(in_channels, out_channels, activation)
         )
 
     def forward(self, x):
@@ -32,7 +45,7 @@ class Down(nn.Module):
 
 
 class Up(nn.Module):
-    def __init__(self, in_channels, out_channels):
+    def __init__(self, in_channels, out_channels, activation="relu"):
         super().__init__()
 
         self.up = nn.ConvTranspose2d(
@@ -40,7 +53,7 @@ class Up(nn.Module):
             kernel_size=2, stride=2
         )
 
-        self.conv = DoubleConv(out_channels * 2, out_channels)
+        self.conv = DoubleConv(out_channels * 2, out_channels, activation)
 
     def forward(self, x1, skip):
         x1 = self.up(x1)
@@ -50,26 +63,32 @@ class Up(nn.Module):
 
 
 class UNet(nn.Module):
-    def __init__(self, in_channels=3, num_classes=8):
+    def __init__(self, in_channels=3, num_classes=8, activation="relu", base_channels=16):
         super().__init__()
 
+        c1 = base_channels
+        c2 = c1 * 2
+        c3 = c2 * 2
+        c4 = c3 * 2
+        c5 = c4 * 2
+
         # Encoder
-        self.initial = DoubleConv(in_channels, 16)
-        self.down1 = Down(16, 32)
-        self.down2 = Down(32, 64)
-        self.down3 = Down(64, 128)
+        self.initial = DoubleConv(in_channels, c1, activation)
+        self.down1 = Down(c1, c2, activation)
+        self.down2 = Down(c2, c3, activation)
+        self.down3 = Down(c3, c4, activation)
 
         # Bottleneck
-        self.down4 = Down(128, 256)
+        self.down4 = Down(c4, c5, activation)
 
         # Decoder
-        self.up1 = Up(256, 128)
-        self.up2 = Up(128, 64)
-        self.up3 = Up(64, 32)
-        self.up4 = Up(32, 16)
+        self.up1 = Up(c5, c4, activation)
+        self.up2 = Up(c4, c3, activation)
+        self.up3 = Up(c3, c2, activation)
+        self.up4 = Up(c2, c1, activation)
 
         # Output layer
-        self.output = nn.Conv2d(16, num_classes, kernel_size=1)
+        self.output = nn.Conv2d(c1, num_classes, kernel_size=1)
 
     def forward(self, x):
 

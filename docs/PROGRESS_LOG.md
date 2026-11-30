@@ -72,3 +72,11 @@ Updated on 29 November.
 - Add Mixed Precision. Run optimization experiments within about two GPU hours, including final training.
 - Compare the optimized baseline with the original baseline.
 - Prepare for Iteration 1 using a pretrained ResNet34 encoder.
+
+### Progress Update
+
+Updated on 30 November.
+
+- Completed the ML Optimization Skill for Codex on 29 November. Added guidance for Optuna, loss functions and GPU use.
+
+The other next steps above remain planned.
