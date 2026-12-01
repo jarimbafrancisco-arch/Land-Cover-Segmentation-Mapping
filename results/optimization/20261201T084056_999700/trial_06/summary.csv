@@ -1,0 +1,2 @@
+status,stop_reason,epochs_completed,best_epoch,best_val_miou,checkpoint,elapsed_seconds
+PRUNED,median_pruning,3,3,0.12135191261768341,/home/fontysict/Land-Cover-Segmentation-Mapping/results/optimization/20261201T084056_999700/trial_06/best.pth,62.932285483999976

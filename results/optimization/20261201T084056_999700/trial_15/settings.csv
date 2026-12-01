@@ -1,0 +1,2 @@
+seed,image_size,base_channels,activation,batch_size,validation_batch_size,learning_rate,optimizer,weight_decay,loss_type,dice_weight,amp,trials,trial_epochs,final_epochs,patience,min_delta,budget_seconds,timing_margin
+42,256,16,relu,4,8,0.0002527204714376527,Adam,0.0,wce_dice,0.5,True,16,5,30,5,0.001,7200,1.5

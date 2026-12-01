@@ -1,0 +1,2 @@
+status,stop_reason,epochs_completed,best_epoch,best_val_miou,checkpoint,elapsed_seconds
+COMPLETE,epoch_limit,5,5,0.25116223096847534,/home/fontysict/Land-Cover-Segmentation-Mapping/results/optimization/20261201T084056_999700/trial_00/best.pth,114.36440025999991
