@@ -80,3 +80,25 @@ Updated on 30 November.
 - Completed the ML Optimization Skill for Codex on 29 November. Added guidance for Optuna, loss functions and GPU use.
 
 The other next steps above remain planned.
+
+## 30 November–3 December 2026
+
+Updated on 2 December.
+
+### Baseline Optimization
+
+- Started baseline optimization on 30 November. Used Optuna to compare different training settings.
+- Selected the best configuration from the search and trained the optimized U-Net baseline.
+- Compared both models on validation data. Improved mIoU from 30.81% to 40.32% and macro Dice from 45.13% to 56.63%.
+- Several settings changed together, so the improvement cannot be attributed to a single hyperparameter.
+
+### 2 December – Optimized Baseline Evaluation
+
+- Created a new evaluation notebook and loaded and inspected the saved optimization results.
+- Analysed training and validation learning curves to understand learning progress and score fluctuations.
+- Investigated possible overfitting and whether Early Stopping ended training too soon. Severe overfitting has not been confirmed.
+- Compared the original and optimized baseline results, including per-class performance and confusion matrices.
+- Identified improvements, especially in Bareland and Road, and remaining classification problems, including missed Water pixels and confusion between classes.
+- Identified possible future improvements: increased Early Stopping patience, a learning rate scheduler and higher image resolution. These changes have not been tested yet.
+
+Work for 3 December is still pending.
